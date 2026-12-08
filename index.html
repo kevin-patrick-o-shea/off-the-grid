@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Indie Game — Bet on Staying Off</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9f2e7; --bg2:#dcead9; --surface:#fbfdf8; --surface2:#eef5ea;
+  --ink:#12251a; --muted:#4c6355; --line:#c4d6c2;
+  --forest:#0d3b26; --forest2:#14532d; --mint:#b9e7c3; --lime:#d8f26e;
+  --coral:#ff6b4a; --amber:#ffb703; --sky:#7fd1e8; --pink:#ffb3c7;
+  --good:#177245; --bad:#c0392b; --avg:#8a6d00;
+  --shadow:0 18px 40px rgba(13,59,38,.16);
+  --radius:20px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1710; --bg2:#0e2117; --surface:#12261a; --surface2:#17301f;
+    --ink:#eef7ee; --muted:#a9c2ae; --line:#2a4a35;
+    --forest:#08130c; --forest2:#0d3b26; --mint:#1d4d30; --lime:#d8f26e;
+    --good:#5fd68f; --bad:#ff8a75; --avg:#ffd166;
+    --shadow:0 18px 40px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{
+  margin:0;background:
+    radial-gradient(900px 500px at 110% -10%, color-mix(in srgb,var(--lime) 35%, transparent), transparent 60%),
+    radial-gradient(700px 500px at -10% 20%, color-mix(in srgb,var(--sky) 28%, transparent), transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));
+  color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.5;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",sans-serif;line-height:1.02;margin:0;letter-spacing:-.01em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 72px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 82%, transparent);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.15rem}
+.brand .dot{width:34px;height:34px;border-radius:11px;background:var(--forest2);display:grid;place-items:center;color:var(--lime);flex:none}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem;padding:10px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+nav a:hover{background:var(--surface2)}
+.balance-pill{background:var(--forest2);color:#fff;border-radius:999px;padding:8px 14px;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.95rem;min-height:40px;display:inline-flex;align-items:center;gap:8px}
+.balance-pill b{color:var(--lime)}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:start;padding:38px 0 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-weight:700;font-size:.82rem}
+.eyebrow .pulse{width:9px;height:9px;border-radius:50%;background:var(--good);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--good) 45%,transparent)}50%{box-shadow:0 0 0 7px transparent}}
+.hero h1{font-size:clamp(2.6rem,6.5vw,4.6rem);font-weight:800;margin:16px 0 14px}
+.hero h1 .hl{background:linear-gradient(transparent 62%,var(--lime) 62%);padding:0 .08em;border-radius:4px;color:#12251a}
+.hero .lede{font-size:1.13rem;color:var(--muted);max-width:34em}
+.hero-points{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+.hero-points li{display:flex;gap:11px;align-items:flex-start;font-weight:600}
+.hero-points .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line)}
+.platforms{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px}
+.platforms span{border:1.5px solid var(--ink);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem;background:var(--surface)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:14px;
+  padding:13px 20px;font-weight:800;min-height:48px;text-decoration:none;font-size:1rem;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--coral);color:#fff;box-shadow:0 10px 24px rgba(255,107,74,.35)}
+.btn-forest{background:var(--forest2);color:#fff}
+.btn-ghost{background:var(--surface);border:1.5px solid var(--line);color:var(--ink)}
+.btn-lime{background:var(--lime);color:#12251a}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.notice{margin-top:18px;background:color-mix(in srgb,var(--amber) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--amber) 55%,var(--line));border-radius:14px;padding:13px 16px;font-size:.93rem}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.card h2{font-size:1.55rem;font-weight:800}
+.card .sub{color:var(--muted);margin-top:6px;font-size:.96rem}
+section.block{margin-top:34px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sec-head h2{font-size:clamp(1.7rem,3.6vw,2.3rem);font-weight:800}
+.sec-head p{color:var(--muted);max-width:38em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+/* control panel */
+.panel{background:var(--forest);color:#eef7ee;border-radius:26px;padding:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.panel::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--lime) 45%,transparent),transparent 70%)}
+.panel>*{position:relative;z-index:1}
+.panel h2{color:#fff;font-size:1.5rem}
+.panel .sub{color:#bcd6c2;font-size:.94rem;margin-top:5px}
+.field{margin-top:18px}
+.field label{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.93rem;margin-bottom:8px}
+.field label output{font-family:"IBM Plex Mono",monospace;color:var(--lime)}
+input[type=range]{width:100%;accent-color:var(--lime);height:36px;margin:0}
+.scale{display:flex;justify-content:space-between;font-size:.78rem;color:#9dbfa8;font-family:"IBM Plex Mono",monospace}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px}
+.stat .k{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:#a9c9b2;font-weight:700}
+.stat .v{font-family:"IBM Plex Mono",monospace;font-size:1.25rem;font-weight:600;color:#fff;margin-top:2px}
+.stat .v.warn{color:var(--amber)} .stat .v.ban{color:#ff8a75}
+.age-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.age-row label{font-size:.85rem;font-weight:700;color:#cfe5d4;display:block;margin-bottom:6px}
+.age-row input,.age-row select{width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#eef7ee;color:#12251a;padding:10px 12px}
+.age-row select option{color:#12251a}
+#ageMsg{font-size:.88rem;margin-top:10px;color:#ffd166;min-height:1.3em;font-weight:600}
+
+/* forms */
+label.f{display:block;font-weight:700;font-size:.92rem;margin:16px 0 7px}
+input[type=number],input[type=text],select.in,textarea{
+  width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--surface2);padding:11px 13px;font-size:1rem;
+}
+textarea{min-height:52px;resize:vertical}
+.hint{font-size:.86rem;color:var(--muted);margin-top:6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);font-weight:800;padding:10px}
+.seg button[aria-pressed=true]{background:var(--forest2);color:#fff;border-color:var(--forest2)}
+
+/* players table */
+.players{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:9px}
+.players li{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:11px 14px;flex-wrap:wrap}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#12251a;flex:none}
+.players .who{font-weight:800}
+.players .time{font-family:"IBM Plex Mono",monospace;color:var(--muted)}
+.players .net{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-weight:600}
+.tag{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:4px 10px}
+.tag.good{background:color-mix(in srgb,var(--good) 18%,var(--surface));color:var(--good)}
+.tag.avg{background:color-mix(in srgb,var(--amber) 25%,var(--surface));color:var(--avg)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 16%,var(--surface));color:var(--bad)}
+.result{margin-top:16px;border-radius:14px;padding:14px 16px;font-weight:700;display:none}
+.result.show{display:block}
+.result.win{background:color-mix(in srgb,var(--good) 15%,var(--surface));border:1px solid color-mix(in srgb,var(--good) 45%,var(--line))}
+.result.lose{background:color-mix(in srgb,var(--bad) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--bad) 40%,var(--line))}
+.result.flat{background:var(--surface2);border:1px solid var(--line)}
+
+/* coin */
+.coin-wrap{display:grid;place-items:center;padding:14px 0 4px}
+.coin{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at 32% 28%,#ffe9a3,var(--amber) 55%,#d98e00);
+  border:6px solid #b97a00;color:#5c3d00;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.3rem;
+  box-shadow:0 16px 30px rgba(217,142,0,.35)}
+.coin.flip{animation:flip .7s ease}
+@keyframes flip{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(540deg) scale(1.12)}100%{transform:rotateY(1080deg) scale(1)}}
+.odds-bar{height:14px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.odds-fill{height:100%;background:linear-gradient(90deg,var(--sky),var(--good));transition:width .35s ease}
+
+/* fees */
+.ladder{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ladder span{flex:1;min-width:86px;text-align:center;border-radius:12px;padding:10px 6px;background:var(--surface2);border:1px solid var(--line);font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.92rem}
+.ladder span.on{background:var(--lime);color:#12251a;border-color:var(--lime)}
+.ladder span small{display:block;font-family:"Public Sans",sans-serif;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.checks{display:grid;gap:9px;margin-top:14px}
+.checks label{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;cursor:pointer;min-height:52px}
+.checks input{width:24px;height:24px;flex:none;accent-color:var(--forest2);margin-top:1px}
+.checks b{display:block}
+.checks small{color:var(--muted)}
+.checks .off{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--good);white-space:nowrap}
+.fee-math{margin-top:16px;background:var(--forest);color:#eef7ee;border-radius:16px;padding:16px 18px;font-family:"IBM Plex Mono",monospace;font-size:.95rem;display:grid;gap:5px}
+.fee-math b{color:var(--lime)}
+.fee-math .row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+/* custom bets */
+.bet-cards{display:grid;gap:12px;margin-top:16px}
+.bet-card{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.bet-card h3{font-size:1.1rem}
+.bet-card .meta{color:var(--muted);font-size:.9rem;margin-top:4px}
+.bet-card .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.empty{border:1.5px dashed var(--line);border-radius:16px;padding:20px;text-align:center;color:var(--muted);margin-top:16px}
+
+/* dating */
+.chat{background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:190px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:85%;padding:11px 15px;border-radius:18px;font-size:.98rem}
+.bubble.them{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start}
+.bubble.me{background:var(--forest2);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.bubble.sys{align-self:center;background:transparent;color:var(--muted);font-size:.88rem;font-weight:700;text-align:center}
+.timerbar{height:10px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:12px}
+.timerfill{height:100%;background:linear-gradient(90deg,var(--coral),var(--pink));width:100%}
+.chat-row{display:flex;gap:10px;margin-top:12px}
+.chat-row input{flex:1}
+
+/* ledger + rules */
+.ledger{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-height:320px;overflow:auto}
+.ledger li{display:flex;justify-content:space-between;gap:14px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;flex-wrap:wrap}
+.ledger .amt{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:19px}
+.rule h3{font-size:1.12rem;margin-bottom:7px}
+.rule p{color:var(--muted);font-size:.94rem}
+.rule .ric{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:12px;color:#12251a}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:.92rem;display:grid;gap:8px}
+code{font-family:"IBM Plex Mono",monospace;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.88em}
+
+@media (max-width:880px){
+  .hero{grid-template-columns:1fr;padding-top:26px}
+  .grid2{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+  nav{display:none}
+  .stat-row{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:480px){
+  .stat-row{grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .stat .v{font-size:1.02rem}
+  .age-row{grid-template-columns:1fr}
+  .card{padding:18px}
+  .hero-cta .btn{flex:1}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="dot" aria-hidden="true">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><line x1="4" y1="4" x2="20" y2="20"/></svg>
+    </span>Off&nbsp;the&nbsp;Grid</div>
+    <nav aria-label="Sections">
+      <a href="#league">Least-Time League</a>
+      <a href="#bets">Create a Bet</a>
+      <a href="#casino">Casino</a>
+      <a href="#fees">Fees</a>
+      <a href="#dating">Live Dating</a>
+      <a href="#rules">Rules</a>
+    </nav>
+    <span class="balance-pill" title="Play-money balance">Balance <b id="balanceTop">$1,000</b></span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= HERO + CONTROL PANEL ================= -->
+  <div class="hero">
+    <div>
+      <span class="eyebrow"><span class="pulse"></span> Peer-to-peer · least screen time wins</span>
+      <h1>Bet on who stays <span class="hl">off their phone</span> longest.</h1>
+      <p class="lede">Players stake against each other on who spends the least time on their devices. When the round closes, the good players are declared automatically and paid from the bad players' stakes — average players get refunded. The longer you're on your device, the higher your gambling fee, until a temporary ban kicks in.</p>
+      <ul class="hero-points">
+        <li><span class="ic" aria-hidden="true">🏆</span> Automatic results: good players paid, average refunded, bad players forfeit.</li>
+        <li><span class="ic" aria-hidden="true">🌱</span> Fees fall for meat-free eating, rescues, adoptions, veterans, disabled players and Native American citizens — down to $0.</li>
+        <li><span class="ic" aria-hidden="true">🔓</span> No accounts, no passwords. Open source, one file for every platform.</li>
+      </ul>
+      <div class="platforms" aria-label="Platforms">
+        <span>iOS</span><span>Android</span><span>Windows</span><span>macOS</span><span>Linux</span><span>Web</span>
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#league">Play a round</a>
+        <button class="btn btn-ghost" id="downloadBtn" type="button">⬇ Download this one file (.html)</button>
+      </div>
+      <p class="notice"><strong>Play-money prototype.</strong> This single file runs the full game with demo credits and simulated opponents. It does not take real money, link bank accounts, read your device's screen time, or connect you to real people — a real-money version would need gambling licences, identity and age verification, and payment partners in each location.</p>
+    </div>
+
+    <div class="panel" aria-label="Your device time and fee status">
+      <h2>Your last 24 hours</h2>
+      <p class="sub">In the full app this comes from your device's own screen-time report. Here, drag to simulate it — your fee and ban status update everywhere instantly.</p>
+      <div class="field">
+        <label for="screenTime">Device time (past 24h) <output id="screenOut">0.75 h</output></label>
+        <input type="range" id="screenTime" min="0" max="8" step="0.25" value="0.75">
+        <div class="scale"><span>0h</span><span>1h · 5%</span><span>2h · 10%</span><span>3h · 15%</span><span>4h · ban</span><span>8h</span></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="k">Gambling fee</div><div class="v" id="feeStat">0%</div></div>
+        <div class="stat"><div class="k">Discounts</div><div class="v" id="discStat">0%</div></div>
+        <div class="stat"><div class="k">Status</div><div class="v" id="statusStat">Clear</div></div>
+      </div>
+      <div class="age-row">
+        <div>
+          <label for="ageInput">Your age (demo)</label>
+          <input type="number" id="ageInput" min="0" max="120" value="21" inputmode="numeric">
+        </div>
+        <div>
+          <label for="minAge">Legal minimum where you are</label>
+          <select id="minAge">
+            <option value="18" selected>18</option>
+            <option value="19">19</option>
+            <option value="21">21</option>
+            <option value="25">25</option>
+          </select>
+        </div>
+      </div>
+      <p id="ageMsg" role="status"></p>
+    </div>
+  </div>
+
+  <!-- ================= LEAST-TIME LEAGUE ================= -->
+  <section class="block" id="league">
+    <div class="sec-head">
+      <h2>Least-Time League</h2>
+      <p>Six players, equal stakes. The two with the least device time are the <strong>good</strong> players and split the forfeited stakes of the two <strong>bad</strong> players. The middle two are <strong>average</strong> and refunded in full. Results and transfers settle automatically.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Enter the round</h2>
+        <p class="sub">Your device time is the slider above. Opponents are simulated in this prototype.</p>
+        <label class="f" for="leagueStake">Your stake (max $10,000, and never more than your balance)</label>
+        <input type="number" id="leagueStake" min="1" max="10000" value="50" inputmode="decimal">
+        <p class="hint" id="leagueHint"></p>
+        <button class="btn btn-primary needs-play" id="playLeague" type="button" style="width:100%;margin-top:16px">Close the round &amp; settle</button>
+        <div class="result" id="leagueResult" role="status"></div>
+      </div>
+      <div class="card">
+        <h2>Round board</h2>
+        <p class="sub" id="boardSub">No round settled yet — the board fills in automatically when a round closes.</p>
+        <ul class="players" id="board"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CREATE A BET ================= -->
+  <section class="block" id="bets">
+    <div class="sec-head">
+      <h2>Create any bet</h2>
+      <p>Players gamble against each other over whatever they create a bet for. A simulated opponent takes the other side here; resolving settles peer-to-peer, minus your current fee on a win.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>New peer-to-peer bet</h2>
+        <label class="f" for="betTitle">What are you betting on?</label>
+        <input type="text" id="betTitle" maxlength="90" placeholder="e.g. It rains in my town this Saturday">
+        <label class="f">Your side</label>
+        <div class="seg" role="group" aria-label="Your side">
+          <button type="button" id="sideYes" aria-pressed="true">Yes — it happens</button>
+          <button type="button" id="sideNo" aria-pressed="false">No — it doesn't</button>
+        </div>
+        <label class="f" for="betStake">Stake (max $10,000, capped by your balance)</label>
+        <input type="number" id="betStake" min="1" max="10000" value="25" inputmode="decimal">
+        <p class="hint" id="betHint"></p>
+        <button class="btn btn-forest needs-play" id="createBet" type="button" style="width:100%;margin-top:16px">Post bet &amp; find an opponent</button>
+      </div>
+      <div class="card">
+        <h2>Your open bets</h2>
+        <p class="sub">Stakes are held from your balance until each bet resolves.</p>
+        <div id="betList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CASINO ================= -->
+  <section class="block" id="casino">
+    <div class="sec-head">
+      <h2>Casino</h2>
+      <p>Your win odds start at 50%, move with how well the company is doing financially, and drop every time you play that day — pure luck does the rest. Wins pay double your stake, minus your current fee.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Coin flip</h2>
+        <div class="coin-wrap"><div class="coin" id="coin" aria-live="polite">?</div></div>
+        <label class="f">Call it</label>
+        <div class="seg" role="group" aria-label="Coin call">
+          <button type="button" id="callHeads" aria-pressed="true">Heads</button>
+          <button type="button" id="callTails" aria-pressed="false">Tails</button>
+        </div>
+        <label class="f" for="casinoStake">Stake (max $10,000, capped by your balance)</label>
+        <input type="number" id="casinoStake" min="1" max="10000" value="20" inputmode="decimal">
+        <button class="btn btn-primary needs-play" id="flipBtn" type="button" style="width:100%;margin-top:16px">Flip</button>
+        <div class="result" id="casinoResult" role="status"></div>
+      </div>
+      <div class="card">
+        <h2>Your odds today</h2>
+        <p class="sub">Company finances shift the starting odds; each play today lowers them by 2 points.</p>
+        <label class="f" for="companyHealth">How is the company doing? <output id="healthOut" style="font-family:'IBM Plex Mono',monospace">Stable · +0</output></label>
+        <input type="range" id="companyHealth" min="-15" max="15" step="5" value="0" style="width:100%;accent-color:var(--forest2);height:36px">
+        <div class="scale" style="color:var(--muted)"><span>Struggling −15</span><span>Stable</span><span>Thriving +15</span></div>
+        <label class="f">Win probability on your next flip: <span id="oddsOut" style="font-family:'IBM Plex Mono',monospace">50%</span></label>
+        <div class="odds-bar"><div class="odds-fill" id="oddsFill" style="width:50%"></div></div>
+        <p class="hint" id="playsHint">Plays today: 0 · odds drop 2 points per play, resetting tomorrow.</p>
+        <button class="btn btn-ghost" id="newDay" type="button" style="margin-top:14px">Simulate a new day</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEES ================= -->
+  <section class="block" id="fees">
+    <div class="sec-head">
+      <h2>Fees that reward good habits</h2>
+      <p>Screen time raises your fee; vegetarian eating and good deeds lower it — all the way to $0. Toggle the demo switches to see your fee math update live.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>🌱 Vegetarian incentive</h2>
+        <p class="sub">Every meat-free product (nuts don't count) cuts a $10 fee by $2.50 more, until it approaches $0. The ladder resets once every 72 hours.</p>
+        <div class="ladder" id="vegLadder" aria-label="Vegetarian fee ladder">
+          <span data-v="0"><small>Start</small>$10.00</span>
+          <span data-v="1"><small>1 product</small>$7.50</span>
+          <span data-v="2"><small>2 products</small>$5.00</span>
+          <span data-v="3"><small>3 products</small>$2.50</span>
+          <span data-v="4"><small>4 products</small>$0.00</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button class="btn btn-lime" id="vegAdd" type="button">+ Meat-free product</button>
+          <button class="btn btn-ghost" id="nutAdd" type="button">+ Nuts</button>
+          <button class="btn btn-ghost" id="vegReset" type="button">Simulate 72h reset</button>
+        </div>
+        <p class="hint" id="vegHint">Meat-free products this cycle: 0 · fee credit $0.00 · resets in 72:00:00</p>
+
+        <h2 style="margin-top:28px">Screen-time fee tiers</h2>
+        <p class="sub">Based on device time in the past 24 hours, from your device's screen-time report.</p>
+        <div class="ladder" id="tierLadder">
+          <span data-t="0"><small>Under 1h</small>0%</span>
+          <span data-t="1"><small>1 hour</small>5%</span>
+          <span data-t="2"><small>2 hours</small>10%</span>
+          <span data-t="3"><small>3 hours</small>15%</span>
+          <span data-t="4"><small>4 hours</small>Ban</span>
+        </div>
+        <p class="hint">At 4 hours in 24, gambling is temporarily banned for 4 hours. Discounts below still apply to fees — but the ban applies regardless, and fees climb back up as device time rises.</p>
+      </div>
+
+      <div class="card">
+        <h2>Permanent 10% reductions</h2>
+        <p class="sub">Each qualifying category takes another 10% off your fee, stacking toward $0. In the full app you'd prove each one every time you use it; nothing is collected or checked in this prototype.</p>
+        <div class="checks" id="discountChecks">
+          <label><input type="checkbox" data-disc="Rescue"><span><b>Rescued children and/or animals</b><small>Proof required each session in the full app</small></span><span class="off">−10%</span></label>
+          <label><input type="checkbox" data-disc="Report"><span><b>Reported / found violent criminals</b><small>Proof required each session in the full app</small></span><span class="off">−10%</span></label>
+          <label><input type="checkbox" data-disc="Birth"><span><b>Gave birth, or your pet gave birth, without abortions</b><small>Proof required each session in the full app</small></span><span class="off">−10%</span></label>
+          <label><input type="checkbox" data-disc="Adoption"><span><b>Adopted animals and/or children</b><small>Proof required each session in the full app</small></span><span class="off">−10%</span></label>
+          <label><input type="checkbox" data-disc="Native American"><span><b>Native American</b><small>U.S. citizen meeting the minimum blood-quantum percentage</small></span><span class="off">−10%</span></label>
+          <label><input type="checkbox" data-disc="Veteran"><span><b>Veteran</b><small>Of any country</small></span><span class="off">−10%</span></label>
+          <label><input type="checkbox" data-disc="Disabled"><span><b>Disabled</b><small>Proof required each session in the full app</small></span><span class="off">−10%</span></label>
+        </div>
+        <div class="fee-math" aria-label="Fee calculation example">
+          <div class="row"><span>Example stake</span><span>$100.00</span></div>
+          <div class="row"><span>Screen-time fee rate</span><span id="fmRate">0%</span></div>
+          <div class="row"><span>Permanent reductions</span><span id="fmDisc">−0%</span></div>
+          <div class="row"><span>Vegetarian flat fee remaining</span><span id="fmVeg">$10.00</span></div>
+          <div class="row"><span><b>Fee you'd pay</b></span><b id="fmTotal">$0.00</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DATING ================= -->
+  <section class="block" id="dating">
+    <div class="sec-head">
+      <h2>Live dating — no accounts, real-time only</h2>
+      <p>With no accounts or passwords, there's no inbox to farm for clicks: you're matched live and must respond in real time, or the room closes. This demo pairs you with a simulated person.</p>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Live room</h2>
+        <p class="sub" id="datingSub">Press start and you'll be introduced to someone who's online right now. You have 30 seconds to reply to each message.</p>
+        <div class="chat" id="chat" style="margin-top:16px" aria-live="polite">
+          <div class="bubble sys">No one here yet — start a live introduction.</div>
+        </div>
+        <div class="timerbar" aria-hidden="true"><div class="timerfill" id="timerFill"></div></div>
+        <p class="hint" id="timerHint"></p>
+        <div class="chat-row">
+          <input type="text" id="chatInput" maxlength="240" placeholder="Reply in real time…" disabled aria-label="Your reply">
+          <button class="btn btn-primary" id="chatSend" type="button" disabled>Send</button>
+        </div>
+        <button class="btn btn-forest needs-play" id="datingStart" type="button" style="width:100%;margin-top:14px">Start a live introduction</button>
+      </div>
+      <div class="card">
+        <h2>Ledger</h2>
+        <p class="sub">Every automatic transfer — winnings, refunds, forfeits and fees — lands here. In the full app these settle to your linked financial account; here they're demo credits.</p>
+        <ul class="ledger" id="ledger"></ul>
+        <button class="btn btn-ghost" id="resetDemo" type="button" style="margin-top:16px">Reset demo ($1,000)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RULES ================= -->
+  <section class="block" id="rules">
+    <div class="sec-head">
+      <h2>The rules, all of them</h2>
+      <p>The complete design in one place — including the parts a single static file can only simulate.</p>
+    </div>
+    <div class="grid3">
+      <div class="rule"><div class="ric" style="background:var(--mint)">📱</div><h3>Least time wins</h3><p>Players bet on who spends the least time on their devices, using the screen time reported by each device over the past 24 hours. Good players are declared automatically and paid from bad players' stakes; average players are refunded.</p></div>
+      <div class="rule"><div class="ric" style="background:var(--pink)">🎲</div><h3>Bet on anything, peer-to-peer</h3><p>People gamble amongst each other over whatever they create bets for. No bet may exceed $10,000, and never more than the money you have.</p></div>
+      <div class="rule"><div class="ric" style="background:#ffe9a3">🪙</div><h3>Casino odds</h3><p>Casino win odds start at 50%, rise or fall with how well the company is doing financially, and are lowered each time you play that day — combined with pure luck.</p></div>
+      <div class="rule"><div class="ric" style="background:var(--sky)">⏱️</div><h3>Screen-time fees &amp; ban</h3><p>1 hour on your device in 24: 5% gambling fee. 2 hours: 10%. 3 hours: 15%. 4 hours: a temporary 4-hour ban. Fees climb back up with device time no matter your discounts.</p></div>
+      <div class="rule"><div class="ric" style="background:var(--lime)">🌱</div><h3>Vegetarian incentive</h3><p>Each meat-free product — nuts excluded — cuts a $10 fee by $2.50 more, approaching $0 and promoting a vegetarian diet. The ladder resets once per 72 hours.</p></div>
+      <div class="rule"><div class="ric" style="background:var(--mint)">🎖️</div><h3>Permanent 10% reductions</h3><p>Rescuing children or animals, reporting/finding violent criminals, giving birth (or your pet giving birth) without abortions, adopting animals or children, being a Native American U.S. citizen meeting the minimum percentage, a veteran of any country, or disabled — each takes 10% off fees, proven each time you use the app, stacking down to $0.</p></div>
+      <div class="rule"><div class="ric" style="background:var(--pink)">💬</div><h3>Dating, live only</h3><p>No accounts means no profiles to collect clicks: dating users respond to each other in real time or the conversation ends.</p></div>
+      <div class="rule"><div class="ric" style="background:#ffe9a3">🏦</div><h3>No accounts, no passwords</h3><p>Bets and investments link directly to pre-existing financial accounts instead of new logins. This prototype never asks for bank details — a live version would need a regulated payments partner.</p></div>
+      <div class="rule"><div class="ric" style="background:var(--sky)">🧩</div><h3>One file, everywhere, open source</h3><p>The same file runs on iOS, Android, Windows, macOS and Linux, as an app or a website. The code is open source (MIT) — download it above and read every line. The pool format is merger-ready so other peer-to-peer betting companies can combine their pools into this one; no mergers are claimed here.</p></div>
+      <div class="rule"><div class="ric" style="background:var(--mint)">🔞</div><h3>Age minimum</h3><p>The minimum age follows the legal gambling age in your location — set it in the panel at the top and play locks below it.</p></div>
+      <div class="rule"><div class="ric" style="background:var(--pink)">⚖️</div><h3>What real money would need</h3><p>Licences in each jurisdiction, verified age and identity, anti-money-laundering checks, responsible-gambling limits, and audited random outcomes. Until then, this is a playable play-money build of the design.</p></div>
+      <div class="rule"><div class="ric" style="background:var(--lime)">⬇️</div><h3>Take it with you</h3><p>Use the download button at the top to save this exact page as one <code>.html</code> file — it plays offline on a PC, iPhone or Android phone.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>Off the Grid</strong> — an open-source indie game prototype in a single file. Play money only; no real gambling, banking, screen-time collection, or dating contacts happen here.</p>
+    <p>Source licence: MIT. If you build the real-money version, get gambling counsel first — the rules above are a design, not legal advice.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var state = {
+    balance: 1000,
+    playsToday: 0,
+    veg: 0,
+    vegResetSec: 72*3600,
+    bets: [],
+    betSeq: 0,
+    side: "Yes",
+    call: "Heads",
+    dating: { active:false, step:0, timer:null, deadline:0 }
+  };
+  var $ = function(id){ return document.getElementById(id); };
+  function money(n){
+    var sign = n < 0 ? "-" : "";
+    return sign + "$" + Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function money0(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
+  function hours(){ return parseFloat($("screenTime").value); }
+  function baseFeeRate(){
+    var h = hours();
+    if (h >= 4) return 0.15;
+    if (h >= 3) return 0.15;
+    if (h >= 2) return 0.10;
+    if (h >= 1) return 0.05;
+    return 0;
+  }
+  function banned(){ return hours() >= 4; }
+  function discountCount(){
+    return document.querySelectorAll("#discountChecks input:checked").length;
+  }
+  function discountPct(){ return Math.min(100, discountCount()*10); }
+  function vegCredit(){ return Math.min(10, state.veg*2.5); }
+  function feeFor(stake){
+    // Flat $10 fee cut $2.50 per meat-free product, plus the screen-time
+    // percentage fee; permanent reductions then take their % off the total.
+    var gross = (10 - vegCredit()) + stake * baseFeeRate();
+    return Math.max(0, gross * (1 - discountPct()/100));
+  }
+  function ageOk(){
+    var age = parseInt($("ageInput").value,10);
+    var min = parseInt($("minAge").value,10);
+    return !isNaN(age) && age >= min;
+  }
+  function canPlay(){ return ageOk() && !banned(); }
+  function validStake(input){
+    var v = parseFloat(input.value);
+    if (isNaN(v) || v <= 0) return {ok:false,msg:"Enter a stake above $0."};
+    if (v > 10000) return {ok:false,msg:"Stakes are capped at $10,000 per gamble."};
+    if (v > state.balance) return {ok:false,msg:"That exceeds your balance of " + money(state.balance) + "."};
+    return {ok:true,value:Math.round(v*100)/100};
+  }
+  function addLedger(label, amount){
+    var li = document.createElement("li");
+    var left = document.createElement("span"); left.textContent = label;
+    var right = document.createElement("span");
+    right.className = "amt " + (amount > 0 ? "pos" : amount < 0 ? "neg" : "");
+    right.textContent = (amount > 0 ? "+" : "") + money(amount);
+    li.appendChild(left); li.appendChild(right);
+    var list = $("ledger");
+    list.insertBefore(li, list.firstChild);
+  }
+  function showResult(el, kind, text){
+    el.className = "result show " + kind;
+    el.textContent = text;
+  }
+
+  function update(){
+    var h = hours();
+    $("screenOut").textContent = h.toFixed(2).replace(/\.?0+$/,"") + " h";
+    $("balanceTop").textContent = money0(state.balance);
+    var rate = baseFeeRate();
+    var eff = rate * (1 - discountPct()/100);
+    $("feeStat").textContent = banned() ? "Ban" : (Math.round(eff*1000)/10) + "%";
+    $("feeStat").className = "v" + (banned() ? " ban" : eff > 0 ? " warn" : "");
+    $("discStat").textContent = discountPct() + "%";
+    var st = $("statusStat");
+    if (!ageOk()){ st.textContent = "Under age"; st.className = "v ban"; }
+    else if (banned()){ st.textContent = "Banned 4h"; st.className = "v ban"; }
+    else if (h >= 3){ st.textContent = "Near ban"; st.className = "v warn"; }
+    else { st.textContent = "Clear"; st.className = "v"; }
+    $("ageMsg").textContent = ageOk() ? "" :
+      "Play is locked: the minimum age where you are is " + $("minAge").value + ".";
+    var play = canPlay();
+    document.querySelectorAll(".needs-play").forEach(function(b){ b.disabled = !play; });
+    // tier ladder highlight
+    var tier = h >= 4 ? 4 : h >= 3 ? 3 : h >= 2 ? 2 : h >= 1 ? 1 : 0;
+    document.querySelectorAll("#tierLadder span").forEach(function(s){
+      s.classList.toggle("on", parseInt(s.getAttribute("data-t"),10) === tier);
+    });
+    // veg ladder
+    document.querySelectorAll("#vegLadder span").forEach(function(s){
+      s.classList.toggle("on", parseInt(s.getAttribute("data-v"),10) === Math.min(4,state.veg));
+    });
+    var rs = state.vegResetSec;
+    var hh = Math.floor(rs/3600), mm = Math.floor((rs%3600)/60), ss = rs%60;
+    function pad(n){ return (n<10?"0":"")+n; }
+    $("vegHint").textContent = "Meat-free products this cycle: " + state.veg +
+      " · flat fee remaining " + money(10 - vegCredit()) +
+      " · resets in " + pad(hh) + ":" + pad(mm) + ":" + pad(ss);
+    // fee math
+    $("fmRate").textContent = Math.round(rate*100) + "%";
+    $("fmDisc").textContent = "−" + discountPct() + "%";
+    $("fmVeg").textContent = money(10 - vegCredit());
+    $("fmTotal").textContent = money(feeFor(100));
+    // hints
+    $("leagueHint").textContent = banned()
+      ? "You're at 4+ hours: temporarily banned from gambling for 4 hours. Lower the slider to simulate time passing."
+      : "Fee on a win at your current rate: " + money(feeFor(parseFloat($("leagueStake").value)||0)) + ".";
+    $("betHint").textContent = "Balance " + money(state.balance) + " · cap $10,000 per gamble.";
+    // odds
+    var health = parseInt($("companyHealth").value,10);
+    $("healthOut").textContent = (health < 0 ? "Struggling " : health > 0 ? "Thriving +" : "Stable +") + health;
+    var odds = currentOdds();
+    $("oddsOut").textContent = odds + "%";
+    $("oddsFill").style.width = odds + "%";
+    $("playsHint").textContent = "Plays today: " + state.playsToday +
+      " · odds drop 2 points per play, resetting tomorrow.";
+  }
+  function currentOdds(){
+    var health = parseInt($("companyHealth").value,10);
+    return Math.max(5, Math.min(95, 50 + health - state.playsToday*2));
+  }
+
+  /* ---------- Least-Time League ---------- */
+  var opponents = [
+    {name:"Priya", color:"#ffb3c7"}, {name:"Marcus", color:"#7fd1e8"},
+    {name:"Sofia", color:"#d8f26e"}, {name:"Devon", color:"#ffd166"},
+    {name:"Aiko", color:"#c3a6ff"}
+  ];
+  $("playLeague").addEventListener("click", function(){
+    var v = validStake($("leagueStake"));
+    if (!v.ok){ showResult($("leagueResult"),"lose",v.msg); return; }
+    var stake = v.value;
+    var players = opponents.map(function(o){
+      return { name:o.name, color:o.color, time:Math.round((0.3 + Math.random()*4.9)*4)/4, you:false };
+    });
+    players.push({ name:"You", color:"#ff6b4a", time:hours(), you:true });
+    players.sort(function(a,b){ return a.time - b.time; });
+    var board = $("board"); board.innerHTML = "";
+    var myNet = 0, myTier = "";
+    players.forEach(function(p, i){
+      var tier = i < 2 ? "good" : i < 4 ? "avg" : "bad";
+      var net;
+      if (tier === "good") net = stake - feeFor(stake);       // share of bad stakes (2 bad / 2 good)
+      else if (tier === "avg") net = 0;                        // refunded in full
+      else net = -stake;                                       // forfeited
+      if (p.you){ myNet = net; myTier = tier; }
+      var li = document.createElement("li");
+      var av = document.createElement("span"); av.className = "avatar";
+      av.style.background = p.color; av.textContent = p.name.charAt(0);
+      var who = document.createElement("span"); who.className = "who";
+      who.textContent = p.name + (p.you ? " (you)" : "");
+      var time = document.createElement("span"); time.className = "time";
+      time.textContent = p.time.toFixed(2).replace(/\.?0+$/,"") + " h";
+      var tag = document.createElement("span"); tag.className = "tag " + tier;
+      tag.textContent = tier === "good" ? "Good" : tier === "avg" ? "Average" : "Bad";
+      var netEl = document.createElement("span"); netEl.className = "net";
+      netEl.textContent = (net > 0 ? "+" : "") + money(net);
+      li.appendChild(av); li.appendChild(who); li.appendChild(time);
+      li.appendChild(tag); li.appendChild(netEl);
+      board.appendChild(li);
+    });
+    state.balance = Math.round((state.balance + myNet)*100)/100;
+    $("boardSub").textContent = "Settled automatically — good players paid from bad players' stakes, average players refunded.";
+    if (myTier === "good"){
+      showResult($("leagueResult"),"win","You're a good player — least device time. Winnings transferred automatically: +" + money(myNet) + " (after a " + money(feeFor(stake)) + " fee).");
+      addLedger("Least-Time League — good player payout", myNet);
+    } else if (myTier === "avg"){
+      showResult($("leagueResult"),"flat","Average round — your " + money(stake) + " stake is refunded in full.");
+      addLedger("Least-Time League — average refund", 0);
+    } else {
+      showResult($("leagueResult"),"lose","Bad round — too much device time. Your " + money(stake) + " stake goes to the good players.");
+      addLedger("Least-Time League — stake forfeited", myNet);
+    }
+    update();
+  });
+
+  /* ---------- Custom bets ---------- */
+  function segWire(aId, bId, set){
+    $(aId).addEventListener("click", function(){
+      $(aId).setAttribute("aria-pressed","true"); $(bId).setAttribute("aria-pressed","false"); set(true);
+    });
+    $(bId).addEventListener("click", function(){
+      $(bId).setAttribute("aria-pressed","true"); $(aId).setAttribute("aria-pressed","false"); set(false);
+    });
+  }
+  segWire("sideYes","sideNo",function(yes){ state.side = yes ? "Yes" : "No"; });
+  segWire("callHeads","callTails",function(heads){ state.call = heads ? "Heads" : "Tails"; });
+
+  function renderBets(){
+    var list = $("betList"); list.innerHTML = "";
+    if (!state.bets.length){
+      var e = document.createElement("div"); e.className = "empty";
+      e.textContent = "No open bets yet. Create one and a peer takes the other side.";
+      list.appendChild(e); return;
+    }
+    state.bets.forEach(function(bet){
+      var card = document.createElement("div"); card.className = "bet-card";
+      var h = document.createElement("h3"); h.textContent = bet.title;
+      var meta = document.createElement("p"); meta.className = "meta";
+      meta.textContent = "You: " + bet.side + " · " + bet.opponent + ": " + (bet.side === "Yes" ? "No" : "Yes") +
+        " · stake " + money(bet.stake) + " held";
+      var row = document.createElement("div"); row.className = "row";
+      var btn = document.createElement("button"); btn.className = "btn btn-lime"; btn.type = "button";
+      btn.textContent = "Resolve bet";
+      btn.disabled = !canPlay();
+      btn.addEventListener("click", function(){ resolveBet(bet.id); });
+      var note = document.createElement("span"); note.className = "hint";
+      note.textContent = "Simulated outcome settles peer-to-peer.";
+      row.appendChild(btn); row.appendChild(note);
+      card.appendChild(h); card.appendChild(meta); card.appendChild(row);
+      list.appendChild(card);
+    });
+  }
+  $("createBet").addEventListener("click", function(){
+    var title = $("betTitle").value.trim();
+    if (!title){ $("betHint").textContent = "Give your bet a title first — anything people want to bet on."; return; }
+    var v = validStake($("betStake"));
+    if (!v.ok){ $("betHint").textContent = v.msg; return; }
+    state.balance = Math.round((state.balance - v.value)*100)/100;
+    var names = ["Priya","Marcus","Sofia","Devon","Aiko","Ruth","Leo"];
+    state.bets.push({
+      id: ++state.betSeq, title: title, side: state.side, stake: v.value,
+      opponent: names[Math.floor(Math.random()*names.length)]
+    });
+    addLedger("Bet posted — stake held: " + title, -v.value);
+    $("betTitle").value = "";
+    renderBets(); update();
+  });
+  function resolveBet(id){
+    var idx = -1;
+    state.bets.forEach(function(b,i){ if (b.id === id) idx = i; });
+    if (idx < 0) return;
+    var bet = state.bets[idx];
+    state.bets.splice(idx,1);
+    var won = Math.random() < 0.5;
+    if (won){
+      var payout = bet.stake*2 - feeFor(bet.stake);
+      state.balance = Math.round((state.balance + payout)*100)/100;
+      addLedger("Bet won vs " + bet.opponent + ": " + bet.title, payout);
+    } else {
+      addLedger("Bet lost to " + bet.opponent + ": " + bet.title, 0);
+    }
+    renderBets(); update();
+  }
+
+  /* ---------- Casino ---------- */
+  $("flipBtn").addEventListener("click", function(){
+    var v = validStake($("casinoStake"));
+    if (!v.ok){ showResult($("casinoResult"),"lose",v.msg); return; }
+    var odds = currentOdds();
+    var won = Math.random()*100 < odds;
+    var landed = won ? state.call : (state.call === "Heads" ? "Tails" : "Heads");
+    var coin = $("coin");
+    coin.classList.remove("flip"); void coin.offsetWidth; coin.classList.add("flip");
+    coin.textContent = landed;
+    state.playsToday += 1;
+    if (won){
+      var net = v.value - feeFor(v.value);
+      state.balance = Math.round((state.balance + net)*100)/100;
+      showResult($("casinoResult"),"win", landed + " — you win at " + odds + "% odds. +" + money(net) + " after a " + money(feeFor(v.value)) + " fee.");
+      addLedger("Casino coin flip — win (" + odds + "% odds)", net);
+    } else {
+      state.balance = Math.round((state.balance - v.value)*100)/100;
+      showResult($("casinoResult"),"lose", landed + " — you lose " + money(v.value) + " at " + odds + "% odds. Odds drop for your next play today.");
+      addLedger("Casino coin flip — loss (" + odds + "% odds)", -v.value);
+    }
+    update();
+  });
+  $("newDay").addEventListener("click", function(){
+    state.playsToday = 0;
+    $("coin").textContent = "?";
+    showResult($("casinoResult"),"flat","A new day — casino odds reset to their starting point.");
+    update();
+  });
+  $("companyHealth").addEventListener("input", update);
+
+  /* ---------- Vegetarian + discounts ---------- */
+  $("vegAdd").addEventListener("click", function(){
+    if (state.veg < 4) state.veg += 1;
+    update();
+  });
+  $("nutAdd").addEventListener("click", function(){
+    update();
+    $("vegHint").textContent = "Nuts don't count toward the vegetarian incentive — meat-free products only. " + $("vegHint").textContent;
+  });
+  $("vegReset").addEventListener("click", function(){
+    state.veg = 0; state.vegResetSec = 72*3600; update();
+  });
+  setInterval(function(){
+    if (state.vegResetSec > 0) state.vegResetSec -= 1;
+    else { state.veg = 0; state.vegResetSec = 72*3600; }
+    update();
+  }, 1000);
+  document.querySelectorAll("#discountChecks input").forEach(function(cb){
+    cb.addEventListener("change", update);
+  });
+
+  /* ---------- Dating (simulated, real-time) ---------- */
+  var script = [
+    { them:"Hi! I'm Maya (demo profile). I like that this only works live — no endless swiping. What do you do when you're NOT on your phone?" },
+    { them:"Nice. I cook a lot of vegetarian food and hike on weekends. Keeping my screen time under an hour today, wish me luck 😅" },
+    { them:"This was fun — and you actually replied in real time. In the full app we'd decide together whether to keep talking. Bye for now!" }
+  ];
+  function bubble(kind, text){
+    var d = document.createElement("div");
+    d.className = "bubble " + kind; d.textContent = text;
+    $("chat").appendChild(d);
+    d.scrollIntoView({block:"nearest"});
+  }
+  function stopDating(msg){
+    state.dating.active = false;
+    if (state.dating.timer) clearInterval(state.dating.timer);
+    $("chatInput").disabled = true; $("chatSend").disabled = true;
+    $("timerFill").style.width = "0%";
+    $("timerHint").textContent = msg || "";
+    $("datingStart").textContent = "Start a live introduction";
+  }
+  function startTimer(){
+    state.dating.deadline = Date.now() + 30000;
+    if (state.dating.timer) clearInterval(state.dating.timer);
+    state.dating.timer = setInterval(function(){
+      var left = state.dating.deadline - Date.now();
+      if (left <= 0){
+        bubble("sys","No reply in time — the live room closed. That's the deal: real-time or nothing.");
+        stopDating("Room closed. Start again whenever you're ready to be present.");
+        return;
+      }
+      $("timerFill").style.width = (left/300) + "%";
+      $("timerHint").textContent = "Reply within " + Math.ceil(left/1000) + " seconds or the room closes.";
+    }, 100);
+  }
+  $("datingStart").addEventListener("click", function(){
+    $("chat").innerHTML = "";
+    state.dating.active = true; state.dating.step = 0;
+    bubble("sys","Connected live with Maya, 29 — simulated demo person. No account, no inbox.");
+    bubble("them", script[0].them);
+    $("chatInput").disabled = false; $("chatSend").disabled = false;
+    $("chatInput").focus();
+    $("datingStart").textContent = "Restart introduction";
+    startTimer();
+  });
+  function sendChat(){
+    if (!state.dating.active) return;
+    var text = $("chatInput").value.trim();
+    if (!text) return;
+    bubble("me", text);
+    $("chatInput").value = "";
+    if (state.dating.timer) clearInterval(state.dating.timer);
+    $("timerHint").textContent = "Maya is typing…";
+    state.dating.step += 1;
+    var step = state.dating.step;
+    setTimeout(function(){
+      if (!state.dating.active) return;
+      if (step < script.length){
+        bubble("them", script[step].them);
+        if (step === script.length - 1){
+          bubble("sys","Introduction complete — you both showed up in real time.");
+          stopDating("Done. Start another live introduction any time.");
+        } else {
+          startTimer();
+        }
+      }
+    }, 1100);
+  }
+  $("chatSend").addEventListener("click", sendChat);
+  $("chatInput").addEventListener("keydown", function(e){ if (e.key === "Enter") sendChat(); });
+
+  /* ---------- misc ---------- */
+  $("screenTime").addEventListener("input", function(){ update(); renderBets(); });
+  $("ageInput").addEventListener("input", function(){ update(); renderBets(); });
+  $("minAge").addEventListener("change", function(){ update(); renderBets(); });
+  ["leagueStake","betStake","casinoStake"].forEach(function(id){
+    $(id).addEventListener("input", update);
+  });
+  $("resetDemo").addEventListener("click", function(){
+    state.balance = 1000; state.playsToday = 0; state.veg = 0;
+    state.vegResetSec = 72*3600; state.bets = [];
+    $("ledger").innerHTML = "";
+    addLedger("Demo balance reset (play money)", 1000);
+    renderBets(); update();
+  });
+  $("downloadBtn").addEventListener("click", function(){
+    var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+    var blob = new Blob([html], {type:"text/html"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "off-the-grid-indie-game.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  });
+
+  addLedger("Demo balance loaded (play money)", 1000);
+  renderBets();
+  update();
+})();
+</script>
+</body>
+</html>
