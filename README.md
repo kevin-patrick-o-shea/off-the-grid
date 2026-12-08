@@ -22,3 +22,7 @@ tax, and payment-processor rules in their jurisdiction.
 
 ## License
 MIT — see LICENSE. Copyright (c) 2026 Kevin Patrick O'Shea.
+
+## Server
+
+`server.js` is a real-money-ready Node server using Stripe in test mode. Copy `.env.example` to `.env` and add your own test keys; never commit secrets.
